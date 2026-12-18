@@ -1,0 +1,31 @@
+name: Build Enigma RS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v6
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal
+
+      - name: Build Release
+        run: |
+          cargo +1.99.1 build --release --locked --no-default-features
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v6
+        with:
+          name: enigma-rs-windows-x64
+          path: target/release/enigma-rs.exe
+          if-no-files-found: error
+          retention-days: 7
